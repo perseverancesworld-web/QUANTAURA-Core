@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from enum import Enum
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from quantaura.mce.models import StrictRecord
 
@@ -41,7 +41,7 @@ class VerificationReport(StrictRecord):
     subject_ref: str = Field(min_length=1)
     verifier_identity: str = Field(min_length=1)
     independent_implementation: bool = False
-    checks: tuple[VerificationCheck, ...] = Field(min_length=1)
+    checks: tuple[VerificationCheck, ...] = ()
     counterexamples: tuple[str, ...] = ()
     limitations: tuple[str, ...] = ()
     conclusion: VerificationConclusion
