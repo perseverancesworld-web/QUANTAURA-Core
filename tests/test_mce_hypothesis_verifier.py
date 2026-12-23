@@ -115,3 +115,12 @@ def test_verifier_passes_only_when_all_checks_pass_independently():
         independent_implementation=True,
     )
     assert report.conclusion is VerificationConclusion.PASS
+
+def test_verifier_returns_inconclusive_when_no_checks_exist():
+    report = evaluate_verification(
+        subject_ref="hypothesis:test",
+        verifier_identity="baseline-verifier",
+        checks=(),
+        independent_implementation=True,
+    )
+    assert report.conclusion is VerificationConclusion.INCONCLUSIVE
