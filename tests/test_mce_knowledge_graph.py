@@ -84,4 +84,9 @@ def test_blank_labels_and_unknown_fields_are_rejected():
 
 def test_confidence_must_be_in_range():
     with pytest.raises(ValidationError):
-        edge("a", "b").model_copy(update={"confidence": 1.5})
+        KnowledgeEdge(
+            source_node_id="a",
+            target_node_id="b",
+            relation_type=RelationType.ANALOGOUS_TO,
+            confidence=1.5,
+        )
