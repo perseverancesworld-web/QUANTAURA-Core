@@ -3,13 +3,10 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import sqlite3
 from collections import deque
 from pathlib import Path
 from typing import Iterable
-
-from pydantic import ValidationError
 
 from quantaura.mce.models import KnowledgeEdge, KnowledgeNode, canonical_json
 
