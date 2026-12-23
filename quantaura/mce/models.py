@@ -104,3 +104,51 @@ def canonical_json(record: BaseModel) -> str:
         ensure_ascii=False,
         allow_nan=False,
     )
+
+
+class HypothesisStatus(str, Enum):
+    CANDIDATE = "CANDIDATE"
+    FORMALIZED = "FORMALIZED"
+    TESTABLE = "TESTABLE"
+    EXPERIMENTAL = "EXPERIMENTAL"
+    VALIDATED = "VALIDATED"
+    REJECTED = "REJECTED"
+    DEFERRED = "DEFERRED"
+    RETIRED = "RETIRED"
+
+
+class Prediction(StrictRecord):
+    observable: str = Field(min_length=1, max_length=500)
+    expected_result: str = Field(min_length=1, max_length=2000)
+    boundary_conditions: tuple[str, ...] = ()
+    procedure: str = Field(min_length=1, max_length=4000)
+
+
+class Falsifier(StrictRecord):
+    observation: str = Field(min_length=1, max_length=2000)
+    interpretation: str = Field(min_length=1, max_length=2000)
+
+
+class Hypothesis(StrictRecord):
+    hypothesis_id: str = Field(default_factory=lambda: str(uuid4()))
+    schema_version: str = "mce.hypothesis.v0.1"
+    question: str = Field(min_length=1, max_length=2000)
+    claim: str = Field(min_length=1, max_length=4000)
+    scope_and_domain: str = Field(min_length=1, max_length=2000)
+    assumptions: tuple[str, ...] = ()
+    candidate_explanations: tuple[str, ...] = ()
+    predictions: tuple[Prediction, ...] = Field(min_length=1)
+    falsifiers: tuple[Falsifier, ...] = Field(min_length=1)
+    confounders: tuple[str, ...] = ()
+    prior_evidence_refs: tuple[str, ...] = ()
+    status: HypothesisStatus = HypothesisStatus.CANDIDATE
+    authoring_agent: str = Field(min_length=1, max_length=200)
+    reviewer_id: str | None = None
+    created_at: datetime = Field(default_factory=utc_now)
+
+    @field_validator("created_at")
+    @classmethod
+    def created_at_must_be_timezone_aware(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("created_at must be timezone-aware")
+        return value.astimezone(timezone.utc)
